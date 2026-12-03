@@ -205,8 +205,8 @@
     </div>
 
     <div class="controls">
-      <button class="btn primary" id="nextBtn"><span class="dice">🎲</span> Next meme</button>
-      <button class="btn" id="shareBtn">🔗 Copy link</button>
+      <button class="btn primary" id="nextBtn"><span class="dice">↻</span> Next meme</button>
+      <button class="btn" id="shareBtn">Copy link</button>
     </div>
     <p class="hint">Click the meme or hit <kbd>Space</kbd> / <kbd>→</kbd> for another</p>
   </main>
@@ -243,13 +243,14 @@
   const JUNK_TITLE = /^\s*(me[\s_]*irl|meirl|me_irl|memes?|dank ?memes?|title|\.|-)\s*$/i;
   const FALLBACK = ["Me. In real life.", "Literally me", "Too real", "This is fine", "Felt that", "Accurate", "Bro, same", "No caption needed"];
 
-  const SUBS = ['memes', 'dankmemes', 'me_irl', 'ProgrammerHumor', 'meirl', 'AdviceAnimals', 'funny', 'wholesomememes'];
+  const SUBS = ['memes', 'dankmemes', 'me_irl', 'meirl', '2meirl4meirl', 'ProgrammerHumor', 'AdviceAnimals', 'funny', 'wholesomememes', 'HistoryMemes', 'PrequelMemes', 'lotrmemes', 'sciencememes', 'mathmemes', 'catmemes', 'dogmemes', 'gamingmemes', 'MemeEconomy', 'starterpacks', 'BikiniBottomTwitter'];
   let current = null, queue = [], loading = false, seen = 0;
-  const seenUrls = new Set();
+  const SEEN_KEY='hm_seen_'+location.hostname; let seenUrls; try{seenUrls=new Set(JSON.parse(localStorage.getItem(SEEN_KEY)||'[]'))}catch(e){seenUrls=new Set()}
+  function saveSeen(){try{localStorage.setItem(SEEN_KEY,JSON.stringify([...seenUrls].slice(-1500)))}catch(e){}}
 
   async function fetchBatch() {
     const sub = Math.random() < .5 ? '' : '/' + SUBS[Math.floor(Math.random() * SUBS.length)];
-    const r = await fetch(`https://meme-api.com/gimme${sub}/10`);
+    const r = await fetch(`https://meme-api.com/gimme${sub}/50`);
     if (!r.ok) throw new Error('meme-api ' + r.status);
     const d = await r.json();
     return (d.memes || [])
@@ -271,7 +272,7 @@
   }
 
   function showLoader(msg = 'loading meme…') {
-    frame.innerHTML = `<div class="loader"><div class="think">🤔</div><div class="bar"></div><div class="txt">${msg}</div></div>`;
+    frame.innerHTML = `<div class="loader"><div class="think">…</div><div class="bar"></div><div class="txt">${msg}</div></div>`;
     titleEl.textContent = 'hmmm…'; meta.innerHTML = '';
   }
 
@@ -292,7 +293,7 @@
     if (queue.length < 4) refill();
 
     if (!m) {
-      frame.innerHTML = `<div class="loader"><div class="think">💀</div><div class="txt">no memes reached us. click to retry.</div></div>`;
+      frame.innerHTML = `<div class="loader"><div class="think">:(</div><div class="txt">no memes reached us. click to retry.</div></div>`;
       titleEl.textContent = 'Connection lost';
       card.classList.remove('out'); card.classList.add('in');
       loading = false; return;
@@ -301,7 +302,7 @@
     const img = new Image();
     img.alt = m.title;
     img.onload = () => {
-      seenUrls.add(m.url); current = m;
+      seenUrls.add(m.url),saveSeen(); current = m;
       frame.innerHTML = ''; frame.appendChild(img);
       titleEl.textContent = niceTitle(m.title);
       meta.innerHTML = `<span>${esc(m.source)}${m.author ? ' · u/' + esc(m.author) : ''}</span>
@@ -316,7 +317,7 @@
     img.src = m.url;
   }
 
-  const EMO = ['😂','💀','🔥','🗿','🤣','👀','😤','🍺'];
+  const EMO = ['★','✦','✧','✺','✷','✶','✹','✸'];
   function burst() {
     for (let i = 0; i < 5; i++) {
       const e = document.createElement('div');
@@ -339,7 +340,7 @@
   $('shareBtn').addEventListener('click', async e => {
     e.stopPropagation();
     if (!current) return;
-    try { await navigator.clipboard.writeText(current.link); toast('Link copied 📋'); }
+    try { await navigator.clipboard.writeText(current.link); toast('Link copied'); }
     catch { toast('Copy failed: ' + current.link); }
   });
   $('nextBtn').addEventListener('click', e => { e.stopPropagation(); next(); });
@@ -364,7 +365,7 @@
 .vz-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;opacity:.85}
 .vz-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 @media (prefers-reduced-motion:reduce){.vz *{animation:none!important}}
-</style><h2>About hmmmMeme</h2><p>hmmmMeme is the simplest way to take a short break: click, laugh, click again. There's nothing to sign up for and nothing to scroll through. Each click shows a random meme, so no two sessions are the same.</p><style>@keyframes vzGlow{0%,100%{background:transparent}10%,22%{background:rgba(255,196,0,.28)}}</style><div class="vz vz-flow"><span class="vz-chip" style="animation:vzGlow 4.8s infinite;animation-delay:0.0s">Click</span><span class="vz-arrow">→</span><span class="vz-chip" style="animation:vzGlow 4.8s infinite;animation-delay:1.2s">Laugh</span><span class="vz-arrow">→</span><span class="vz-chip" style="animation:vzGlow 4.8s infinite;animation-delay:2.4s">Share</span><span class="vz-arrow">→</span><span class="vz-chip" style="animation:vzGlow 4.8s infinite;animation-delay:3.6s">Click again</span></div><p class="vz-cap">That's the whole app.</p><div class="vz vz-cards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="vz-card" style="border-top:4px solid #ffd400"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffd400" opacity=".18"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd400">☺</text></svg><b>Quick breaks</b><small>A two-minute laugh between tasks</small></div><div class="vz-card" style="border-top:4px solid #ff5d8f"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff5d8f" opacity=".18"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#ff5d8f">★</text></svg><b>Ice-breakers</b><small>Start a meeting or class on a light note</small></div><div class="vz-card" style="border-top:4px solid #4fd1c5"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#4fd1c5" opacity=".18"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#4fd1c5">↗</text></svg><b>Group chats</b><small>Share a random pick with friends</small></div><div class="vz-card" style="border-top:4px solid #a78bfa"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a78bfa" opacity=".18"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#a78bfa">⌛</text></svg><b>Bored waiting</b><small>Something fun while the kettle boils</small></div></div><h2>Sharing memes kindly</h2><ul><li>Credit creators when you know who made a meme.</li><li>Think about who will see it: what's funny in one group can hurt in another.</li><li>Take a real break too: stand up and stretch after a few laughs.</li></ul><h2>Questions</h2><details><summary>Are the memes picked by hand?</summary><p>They come from a meme collection and are shown at random, so every click is a surprise.</p></details><details><summary>Is anything tracked about me?</summary><p>No account and no personal data. Just click and enjoy.</p></details></section><!--/deep-->
+</style><h2>About hmmmMeme</h2><p>hmmmMeme is the simplest way to take a short break: click, laugh, click again. There's nothing to sign up for and nothing to scroll through. Each click shows a random meme, so no two sessions are the same.</p><style>@keyframes vzGlow{0%,100%{background:transparent}10%,22%{background:rgba(255,196,0,.28)}}</style><div class="vz vz-flow"><span class="vz-chip" style="animation:vzGlow 4.8s infinite;animation-delay:0.0s">Click</span><span class="vz-arrow">→</span><span class="vz-chip" style="animation:vzGlow 4.8s infinite;animation-delay:1.2s">Laugh</span><span class="vz-arrow">→</span><span class="vz-chip" style="animation:vzGlow 4.8s infinite;animation-delay:2.4s">Share</span><span class="vz-arrow">→</span><span class="vz-chip" style="animation:vzGlow 4.8s infinite;animation-delay:3.6s">Click again</span></div><p class="vz-cap">That's the whole app.</p><div class="vz vz-cards" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="vz-card" style="border-top:4px solid #ffd400"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ffd400" opacity=".18"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd400">:)</text></svg><b>Quick breaks</b><small>A two-minute laugh between tasks</small></div><div class="vz-card" style="border-top:4px solid #ff5d8f"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff5d8f" opacity=".18"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#ff5d8f">★</text></svg><b>Ice-breakers</b><small>Start a meeting or class on a light note</small></div><div class="vz-card" style="border-top:4px solid #4fd1c5"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#4fd1c5" opacity=".18"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#4fd1c5">↗</text></svg><b>Group chats</b><small>Share a random pick with friends</small></div><div class="vz-card" style="border-top:4px solid #a78bfa"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#a78bfa" opacity=".18"/><text x="20" y="26" text-anchor="middle" font-size="17" font-weight="700" fill="#a78bfa">…</text></svg><b>Bored waiting</b><small>Something fun while the kettle boils</small></div></div><h2>Sharing memes kindly</h2><ul><li>Credit creators when you know who made a meme.</li><li>Think about who will see it: what's funny in one group can hurt in another.</li><li>Take a real break too: stand up and stretch after a few laughs.</li></ul><h2>Questions</h2><details><summary>Are the memes picked by hand?</summary><p>They come from a meme collection and are shown at random, so every click is a surprise.</p></details><details><summary>Is anything tracked about me?</summary><p>No account and no personal data. Just click and enjoy.</p></details></section><!--/deep-->
 <footer class="ui-foot">
   <div class="ui-foot-in">
     <a class="ui-foot-brand" href="https://useful-indeed.com" title="More small, free tools on useful-indeed"><img src="useful-indeed/logo.svg" alt="useful-indeed logo" width="22" height="22"><span>© <span data-ui-year>2026</span> <b>useful-indeed</b></span></a>
