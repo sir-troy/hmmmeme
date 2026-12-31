@@ -4,6 +4,14 @@ window.USEFUL_VERSION_LOG = {
   "app": "hmmmMeme",
   "entries": [
     {
+      "version": "1.2",
+      "date": "2026-12-31",
+      "notes": [
+        "Meme maker: six layouts, your own photos or our own faces, download or copy",
+        "Save memes, and find the last 40 you saw"
+      ]
+    },
+    {
       "version": "1.1",
       "date": "2026-12-04",
       "notes": [
